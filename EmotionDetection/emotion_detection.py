@@ -7,6 +7,6 @@ def emotion_detector(text_to_analyze):
     }
     payload = {"raw_document": {"text": text_to_analyze}}
     response = requests.post(url, json=payload, headers=headers)
-        emotions = response.json()["emotionPredictions"][0]["emotion"]
+    emotions = response.json()["emotionPredictions"][0]["emotion"]
     emotions["dominant_emotion"] = max(emotions, key=emotions.get)
     return emotions
