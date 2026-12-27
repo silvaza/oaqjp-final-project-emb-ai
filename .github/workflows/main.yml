@@ -1,10 +1,10 @@
-name: Test Emotion Detector
+name: Static Code Analysis
 
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  pylint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,8 +14,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install flask requests pylint
 
-      - name: Test emotion detector
-        run: |
-          python -c "from EmotionDetection.emotion_detection import emotion_detector; print(emotion_detector('I am so happy I am doing this'))"
+      - name: Run Pylint
+        run: pylint server.py
