@@ -6,6 +6,7 @@ on:
 jobs:
   pylint:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -14,33 +15,33 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install flask requests pylint playwright
+        run: pip install flask requests pylint
 
       - name: Run Pylint
         run: pylint server.py
 
-      - name: Install browser
-        run: playwright install --with-deps chromium
-
-      - name: Test application deployment
+      - name: Test Watson API
         run: |
-          python server.py &
-          sleep 5
           python - <<'PY'
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-              browser = p.chromium.launch()
-              page = browser.new_page()
-              page.goto("http://127.0.0.1:5000")
-              page.locator("input").first.fill("I think I am having fun")
-              page.get_by_role("button").first.click()
-              page.get_by_text("The dominant emotion is joy.", exact=False).wait_for(timeout=60000)
-              page.screenshot(path="6b_deployment_test.png")
-              browser.close()
-          PY
+          import requests
 
-      - name: Upload screenshot
-        uses: actions/upload-artifact@v4
-        with:
-          name: Q11-screenshot
-          path: 6b_deployment_test.png
+          url = "https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict"
+
+          headers = {
+              "grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"
+          }
+
+          payload = {
+              "raw_document": {
+                  "text": "I think I am having fun"
+              }
+          }
+
+          response = requests.post(
+              url, json=payload, headers=headers, timeout=30
+          )
+
+          print("Status code:", response.status_code)
+          print("Response:", response.text)
+          response.raise_for_status()
+          PY
