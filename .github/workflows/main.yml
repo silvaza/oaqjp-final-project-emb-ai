@@ -22,23 +22,25 @@ jobs:
       - name: Install browser
         run: playwright install --with-deps chromium
 
-      - name: Test blank input
+      - name: Test application deployment
         run: |
           python server.py &
+          sleep 5
           python - <<'PY'
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page()
               page.goto("http://127.0.0.1:5000")
+              page.locator("input").first.fill("I think I am having fun")
               page.get_by_role("button").first.click()
-              page.get_by_text("Invalid text! Please try again!", exact=True).wait_for()
-              page.screenshot(path="7c_error_handling_interface.png")
+              page.get_by_text("The dominant emotion is joy.", exact=False).wait_for(timeout=60000)
+              page.screenshot(path="6b_deployment_test.png")
               browser.close()
           PY
 
       - name: Upload screenshot
         uses: actions/upload-artifact@v4
         with:
-          name: Q14-screenshot
-          path: 7c_error_handling_interface.png
+          name: Q11-screenshot
+          path: 6b_deployment_test.png
